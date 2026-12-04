@@ -1,1 +1,192 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><script src="https://telegram.org/js/telegram-web-app.js"></script><style>body{margin:0;background:linear-gradient(135deg,#1a1a1a,#2d2d2d);color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;height:100vh;overflow:hidden;user-select:none}.header{margin-top:20px;font-size:24px;font-weight:bold;color:#ff4b4b}.balance{margin-top:10px;font-size:48px;font-weight:900;display:flex;gap:10px}.click-area{flex:1;display:flex;justify-content:center;align-items:center;width:100%}.ketchup-btn{font-size:150px;background:none;border:none;cursor:pointer;transition:transform 0.05s;outline:none}.ketchup-btn:active{transform:scale(0.9)}.click-text{position:absolute;font-size:24px;font-weight:bold;color:#ff4b4b;pointer-events:none;animation:floatUp 0.8s ease-out forwards}@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-100px) scale(1.5)}}</style></head><body><div class="header">KETCHUP CLICKER</div><div class="balance">🍅<span id="balance">0</span></div><div class="click-area"><button class="ketchup-btn" onclick="clickKetchup(event)">🍅</button></div><script>const tg=window.Telegram.WebApp;tg.expand();let balance=0;function clickKetchup(e){balance++;document.getElementById("balance").innerText=balance;const clickText=document.createElement("div");clickText.className="click-text";clickText.innerText="+1";clickText.style.left=(e.clientX-10)+"px";clickText.style.top=(e.clientY-20)+"px";document.body.appendChild(clickText);setTimeout(()=>clickText.remove(),800);if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light")}</script></body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ketchup Clicker</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0; background-color: #121212; color: white;
+            font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; flex-direction: column;
+            height: 100vh; overflow: hidden; user-select: none;
+        }
+        .header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: #1e1e1e; border-bottom: 1px solid #333; z-index: 5; }
+        .balance { font-size: 28px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+        .energy-bar { width: 100%; height: 8px; background: #333; z-index: 5; }
+        .energy-fill { height: 100%; background: #ffcc00; width: 100%; transition: width 0.2s; }
+        
+        .click-area { flex-grow: 1; display: flex; justify-content: center; align-items: center; position: relative; }
+        .ketchup-btn { font-size: 160px; cursor: pointer; transition: transform 0.05s; filter: drop-shadow(0 0 30px rgba(255, 50, 50, 0.4)); }
+        .ketchup-btn:active { transform: scale(0.85); }
+        
+        .menu { display: flex; background: #1e1e1e; padding: 10px 0; border-top: 1px solid #333; z-index: 5; }
+        .menu-btn { flex: 1; background: none; border: none; color: #777; font-size: 20px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .menu-btn.active { color: #ff4d4d; }
+        .menu-btn span { font-size: 11px; margin-top: 4px; }
+        
+        .floating-text { position: absolute; color: #ff4d4d; font-size: 28px; font-weight: bold; pointer-events: none; animation: floatUp 0.8s ease-out forwards; }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-120px); } }
+        
+        /* Магазин */
+        .shop-panel { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #121212; z-index: 10; flex-direction: column; padding: 15px; overflow-y: auto; }
+        .shop-panel h2 { text-align: center; margin-top: 0; }
+        .item { background: #1e1e1e; padding: 15px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #333; }
+        .item-info { display: flex; flex-direction: column; gap: 4px; }
+        .item-title { font-weight: bold; font-size: 16px; }
+        .item-desc { font-size: 12px; color: #aaa; }
+        .buy-btn { background: #ff4d4d; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .buy-btn:disabled { background: #333; color: #777; cursor: not-allowed; }
+        .close-btn { background: none; border: none; color: #aaa; font-size: 16px; margin-bottom: 10px; cursor: pointer; text-align: left; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="balance" id="balance">🍅 0</div>
+        <div id="user-name" style="font-size: 14px; color: #aaa;">Игрок</div>
+    </div>
+
+    <div class="energy-bar">
+        <div class="energy-fill" id="energy-fill"></div>
+    </div>
+
+    <div class="click-area" id="click-area">
+        <div class="ketchup-btn" id="ketchup-btn">🍅</div>
+    </div>
+
+    <!-- Экран магазина -->
+    <div class="shop-panel" id="shop-panel">
+        <button class="close-btn" onclick="toggleShop()">← Назад к кликеру</button>
+        <h2>🛒 Магазин</h2>
+        <div id="shop-items"></div>
+    </div>
+
+    <div class="menu">
+        <button class="menu-btn active" id="btn-clicker" onclick="toggleShop()">🍅<span>Кликер</span></button>
+        <button class="menu-btn" id="btn-shop" onclick="toggleShop()">🛒<span>Магазин</span></button>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const user = tg.initDataUnsafe?.user;
+        if (user) document.getElementById('user-name').innerText = user.first_name;
+
+        let balance = 0;
+        let energy = 100;
+        let maxEnergy = 100;
+        let clickPower = 1;
+        let clickPrice = 50;
+        let energyPrice = 100;
+        let saveTimeout;
+
+        const balanceEl = document.getElementById('balance');
+        const energyEl = document.getElementById('energy-fill');
+        const ketchupBtn = document.getElementById('ketchup-btn');
+
+        function updateUI() {
+            balanceEl.innerText = `🍅 ${balance}`;
+            energyEl.style.width = `${(energy / maxEnergy) * 100}%`;
+            renderShop();
+        }
+
+        function saveProgress() {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                tg.sendData(`save:${balance}`); // Отправка данных в бота
+            }, 1000);
+        }
+
+        // Клик по помидору
+        ketchupBtn.addEventListener('pointerdown', (e) => {
+            if (energy > 0) {
+                balance += clickPower;
+                energy -= 1;
+                updateUI();
+                createFloatingText(e.clientX, e.clientY, `+${clickPower}`);
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+                saveProgress();
+            }
+        });
+
+        function createFloatingText(x, y, text) {
+            const el = document.createElement('div');
+            el.className = 'floating-text';
+            el.innerText = text;
+            el.style.left = (x - 20) + 'px';
+            el.style.top = (y - 20) + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        // Восстановление энергии
+        setInterval(() => { if (energy < maxEnergy) { energy += 1; updateUI(); } }, 1500);
+
+        // Открытие/закрытие магазина
+        function toggleShop() {
+            const shop = document.getElementById('shop-panel');
+            const btnClicker = document.getElementById('btn-clicker');
+            const btnShop = document.getElementById('btn-shop');
+            
+            if (shop.style.display === 'flex') {
+                shop.style.display = 'none';
+                btnClicker.classList.add('active');
+                btnShop.classList.remove('active');
+            } else {
+                shop.style.display = 'flex';
+                btnShop.classList.add('active');
+                btnClicker.classList.remove('active');
+                renderShop();
+            }
+        }
+
+        // Отрисовка товаров
+        function renderShop() {
+            const container = document.getElementById('shop-items');
+            if(!container) return;
+            container.innerHTML = `
+                <div class="item">
+                    <div class="item-info">
+                        <div class="item-title">💪 Сила клика</div>
+                        <div class="item-desc">+1 кетчуп (Сейчас: ${clickPower})</div>
+                    </div>
+                    <button class="buy-btn" onclick="buyClick()" ${balance < clickPrice ? 'disabled' : ''}>${clickPrice} 🍅</button>
+                </div>
+                <div class="item">
+                    <div class="item-info">
+                        <div class="item-title">🔋 Энергия</div>
+                        <div class="item-desc">+20 к лимиту (Сейчас: ${maxEnergy})</div>
+                    </div>
+                    <button class="buy-btn" onclick="buyEnergy()" ${balance < energyPrice ? 'disabled' : ''}>${energyPrice} 🍅</button>
+                </div>
+            `;
+        }
+
+        function buyClick() {
+            if (balance >= clickPrice) {
+                balance -= clickPrice;
+                clickPower += 1;
+                clickPrice = Math.floor(clickPrice * 1.8);
+                updateUI();
+                saveProgress();
+            }
+        }
+
+        function buyEnergy() {
+            if (balance >= energyPrice) {
+                balance -= energyPrice;
+                maxEnergy += 20;
+                energy = maxEnergy;
+                energyPrice = Math.floor(energyPrice * 2);
+                updateUI();
+                saveProgress();
+            }
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
