@@ -13,7 +13,6 @@
         body {
             margin: 0; padding: 0;
             background-color: #000000;
-            /* Легкий серый градиент для глубины */
             background-image: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #000000 70%);
             color: white;
             font-family: 'Inter', sans-serif;
@@ -22,70 +21,70 @@
             overflow: hidden; user-select: none;
         }
 
-        /* ВЕРХНЯЯ ПАНЕЛЬ (Стекло) */
-        .top-bar {
-            display: flex; justify-content: center;
-            padding: 15px; z-index: 10;
-        }
+        /* ВЕРХНЯЯ ПАНЕЛЬ */
+        .top-bar { display: flex; justify-content: center; padding: 15px; z-index: 10; }
         .balance-container {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 16px;
-            padding: 10px 30px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px; padding: 10px 30px;
             display: flex; align-items: center; gap: 12px;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
-        .balance-text {
-            font-size: 36px; font-weight: 800;
-            letter-spacing: -1px;
-        }
+        .balance-text { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
 
         /* ИГРОВАЯ ЗОНА */
         .game-area {
-            flex-grow: 1;
-            display: flex; flex-direction: column;
+            flex-grow: 1; display: flex; flex-direction: column;
             justify-content: center; align-items: center;
             position: relative;
         }
 
-        /* СТИЛЬНАЯ АУРА (как на скринах - белое свечение) */
+        .stats-row { display: flex; justify-content: space-between; width: 90%; margin-bottom: 20px; z-index: 10; }
+        .stat-box {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px; padding: 10px; flex: 1; margin: 0 5px; text-align: center;
+        }
+        .stat-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;}
+        .stat-value { font-size: 14px; font-weight: 700; }
+
+        /* АУРА */
         .aura {
-            position: absolute;
-            width: 320px; height: 320px;
-            border-radius: 50%;
+            position: absolute; width: 340px; height: 340px; border-radius: 50%;
             background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
             animation: auraPulse 3s infinite alternate;
-            pointer-events: none;
-            z-index: 1;
+            pointer-events: none; z-index: 1; transition: background 0.5s;
         }
         @keyframes auraPulse {
             0% { transform: scale(0.9); opacity: 0.6; }
             100% { transform: scale(1.1); opacity: 1; }
         }
 
-        /* КНОПКА (Круглая, как монета) */
+        /* КНОПКА */
         .tomato-btn {
-            position: relative; z-index: 2;
-            width: 240px; height: 240px;
-            border-radius: 50%;
+            position: relative; z-index: 2; width: 240px; height: 240px; border-radius: 50%;
             background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
             border: 2px solid rgba(255, 255, 255, 0.1);
             display: flex; justify-content: center; align-items: center;
-            font-size: 110px;
-            cursor: pointer;
+            font-size: 110px; cursor: pointer;
             box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 2px 10px rgba(255,255,255,0.1);
-            transition: transform 0.05s ease-out;
+            transition: transform 0.08s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .tomato-btn:active {
-            transform: scale(0.92);
+            transform: scale(0.88);
             box-shadow: 0 5px 15px rgba(0,0,0,0.8), inset 0 5px 20px rgba(0,0,0,0.8);
         }
 
-        /* ВСПЛЫВАЮЩИЙ ТЕКСТ */
+        /* ЭФФЕКТ ВОЛНЫ */
+        .ripple {
+            position: absolute; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.6);
+            pointer-events: none; z-index: 0; animation: rippleAnim 0.6s ease-out forwards;
+        }
+        @keyframes rippleAnim {
+            0% { width: 240px; height: 240px; opacity: 1; transform: scale(1); }
+            100% { width: 240px; height: 240px; opacity: 0; transform: scale(1.5); }
+        }
+
         .float-text {
-            position: absolute;
-            font-size: 32px; font-weight: 800;
-            pointer-events: none; z-index: 10;
+            position: absolute; font-size: 32px; font-weight: 800; pointer-events: none; z-index: 10;
             color: white; text-shadow: 0 0 10px rgba(255,255,255,0.5);
             animation: floatUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
@@ -97,133 +96,59 @@
 
         /* ЭНЕРГИЯ */
         .energy-container {
-            position: absolute; bottom: 100px;
-            width: 85%; z-index: 10;
+            position: absolute; bottom: 100px; width: 85%; z-index: 10;
             display: flex; align-items: center; gap: 15px;
         }
         .energy-icon { font-size: 20px; color: #ffd700; }
-        .energy-track {
-            flex-grow: 1; height: 16px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-        .energy-fill {
-            height: 100%; width: 100%;
-            background: #ffffff;
-            border-radius: 10px;
-            transition: width 0.1s linear;
-            box-shadow: 0 0 10px rgba(255,255,255,0.5);
-        }
-        .energy-text {
-            font-size: 18px; font-weight: 700; min-width: 50px;
-        }
+        .energy-track { flex-grow: 1; height: 16px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+        .energy-fill { height: 100%; width: 100%; background: #ffffff; border-radius: 10px; transition: width 0.1s linear; box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .energy-text { font-size: 18px; font-weight: 700; min-width: 50px; }
 
-        /* НИЖНЕЕ МЕНЮ (Стеклянная панель) */
+        /* НИЖНЕЕ МЕНЮ */
         .bottom-nav {
-            display: flex; justify-content: space-between;
-            padding: 10px 20px 30px 20px;
-            background: rgba(20, 20, 20, 0.8);
-            border-top: 1px solid rgba(255,255,255,0.05);
-            backdrop-filter: blur(20px);
-            z-index: 20;
+            display: flex; justify-content: space-between; padding: 10px 20px 30px 20px;
+            background: rgba(20, 20, 20, 0.8); border-top: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px); z-index: 20;
         }
         .nav-btn {
-            background: none; border: none;
-            color: rgba(255,255,255,0.4);
+            background: none; border: none; color: rgba(255,255,255,0.4);
             display: flex; flex-direction: column; align-items: center; gap: 6px;
-            transition: all 0.2s; cursor: pointer;
-            font-family: 'Inter', sans-serif;
-            padding: 10px; border-radius: 12px;
+            transition: all 0.2s; cursor: pointer; font-family: 'Inter', sans-serif; padding: 10px; border-radius: 12px;
         }
-        .nav-btn .icon {
-            font-size: 22px;
-            filter: grayscale(100%);
-            transition: transform 0.2s, filter 0.2s;
-        }
-        .nav-btn span {
-            font-size: 11px; font-weight: 600;
-        }
-        .nav-btn.active {
-            color: #ffffff;
-            background: rgba(255,255,255,0.05);
-        }
-        .nav-btn.active .icon {
-            filter: grayscale(0%);
-            transform: scale(1.1);
-        }
+        .nav-btn .icon { font-size: 22px; filter: grayscale(100%); transition: transform 0.2s, filter 0.2s; }
+        .nav-btn span { font-size: 11px; font-weight: 600; }
+        .nav-btn.active { color: #ffffff; background: rgba(255,255,255,0.05); }
+        .nav-btn.active .icon { filter: grayscale(0%); transform: scale(1.1); }
 
         /* МОДАЛЬНЫЕ ОКНА */
         .modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #000000;
-            background-image: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #000000 70%);
-            z-index: 100;
-            padding: 20px;
-            display: flex; flex-direction: column;
-            transform: translateY(100%);
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: #000000; background-image: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #000000 70%);
+            z-index: 100; padding: 20px; display: flex; flex-direction: column;
+            transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal.open { transform: translateY(0); }
-        
-        .modal-header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 25px; padding-top: 10px;
-        }
-        .modal-title {
-            font-size: 24px; font-weight: 800;
-        }
-        .close-btn {
-            background: rgba(255,255,255,0.1); border: none;
-            color: white; width: 32px; height: 32px;
-            border-radius: 50%; font-size: 16px;
-            cursor: pointer; display: flex; justify-content: center; align-items: center;
-        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-top: 10px; }
+        .modal-title { font-size: 24px; font-weight: 800; }
+        .close-btn { background: rgba(255,255,255,0.1); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+
+        /* ВКЛАДКИ В МАГАЗИНЕ */
+        .shop-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .shop-tab { flex: 1; padding: 10px; background: rgba(255,255,255,0.05); border: none; border-radius: 10px; color: rgba(255,255,255,0.5); font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: 0.2s; }
+        .shop-tab.active { background: rgba(255,255,255,0.15); color: white; }
 
         .cards-container { overflow-y: auto; padding-bottom: 40px; }
-        
-        /* КАРТОЧКИ КАК НА СКРИНШОТЕ */
         .card {
-            background: rgba(30, 30, 30, 0.6);
-            border: 1px solid rgba(255,255,255,0.05);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 12px;
+            background: rgba(30, 30, 30, 0.6); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px; padding: 16px; margin-bottom: 12px;
             display: flex; justify-content: space-between; align-items: center;
         }
         .card-left { display: flex; align-items: center; gap: 15px; }
-        .card-icon {
-            width: 50px; height: 50px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 12px;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 24px;
-        }
+        .card-icon { width: 50px; height: 50px; background: rgba(255,255,255,0.05); border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 24px; }
         .card-info h3 { margin: 0 0 4px 0; font-size: 16px; font-weight: 700; }
         .card-info p { margin: 0; font-size: 13px; color: rgba(255,255,255,0.4); font-weight: 500; }
-        
-        .buy-btn {
-            background: #ffffff; color: #000000;
-            border: none; padding: 8px 16px;
-            border-radius: 10px;
-            font-weight: 700; font-size: 14px;
-            font-family: 'Inter', sans-serif;
-            cursor: pointer; transition: 0.1s;
-        }
+        .buy-btn { background: #ffffff; color: #000000; border: none; padding: 8px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; font-family: 'Inter', sans-serif; cursor: pointer; transition: 0.1s; }
         .buy-btn:active { transform: scale(0.95); background: #ccc; }
-
-        /* Топ-бар для статистики (Earn per tap и тд) */
-        .stats-row {
-            display: flex; justify-content: space-between; width: 90%; margin-bottom: 20px; z-index: 10;
-        }
-        .stat-box {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.05);
-            border-radius: 12px; padding: 10px;
-            flex: 1; margin: 0 5px; text-align: center;
-        }
-        .stat-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;}
-        .stat-value { font-size: 14px; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -237,14 +162,8 @@
 
     <div class="game-area" id="game-area">
         <div class="stats-row">
-            <div class="stat-box">
-                <div class="stat-label">За клик</div>
-                <div class="stat-value" id="stat-power">+1</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-label">В час</div>
-                <div class="stat-value">+0</div>
-            </div>
+            <div class="stat-box"><div class="stat-label">За клик</div><div class="stat-value" id="stat-power">+1</div></div>
+            <div class="stat-box"><div class="stat-label">В час</div><div class="stat-value" id="stat-auto">+0</div></div>
         </div>
 
         <div class="aura" id="aura"></div>
@@ -253,122 +172,73 @@
         <div class="energy-container">
             <div class="energy-icon">⚡</div>
             <div class="energy-text" id="energy-text">100</div>
-            <div class="energy-track">
-                <div class="energy-fill" id="energy-fill"></div>
-            </div>
+            <div class="energy-track"><div class="energy-fill" id="energy-fill"></div></div>
             <div style="font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5);">Boost 🚀</div>
         </div>
     </div>
 
     <div class="bottom-nav">
-        <button class="nav-btn active" onclick="openModal('none')">
-            <span class="icon">👆</span><span>Tap</span>
-        </button>
-        <button class="nav-btn" onclick="openModal('boosters')">
-            <span class="icon">🚀</span><span>Boosts</span>
-        </button>
-        <button class="nav-btn" onclick="openModal('shop')">
-            <span class="icon">🛒</span><span>Shop</span>
-        </button>
-        <button class="nav-btn" onclick="openModal('top')">
-            <span class="icon">🏆</span><span>Top</span>
-        </button>
+        <button class="nav-btn active" onclick="openModal('none')"><span class="icon">👆</span><span>Tap</span></button>
+        <button class="nav-btn" onclick="openModal('boosters')"><span class="icon">🚀</span><span>Boosts</span></button>
+        <button class="nav-btn" onclick="openModal('shop')"><span class="icon">🛒</span><span>Shop</span></button>
+        <button class="nav-btn" onclick="openModal('top')"><span class="icon">🏆</span><span>Top</span></button>
     </div>
 
-    <!-- Модалки -->
+    <!-- БУСТЕРЫ -->
     <div class="modal" id="modal-boosters">
-        <div class="modal-header">
-            <div class="modal-title">🚀 Boosts</div>
-            <button class="close-btn" onclick="openModal('none')">✕</button>
-        </div>
+        <div class="modal-header"><div class="modal-title">🚀 Boosts</div><button class="close-btn" onclick="openModal('none')">✕</button></div>
         <div class="cards-container">
-            <div class="card">
-                <div class="card-left">
-                    <div class="card-icon">💪</div>
-                    <div class="card-info">
-                        <h3>Multitap</h3>
-                        <p>Уровень <span id="lvl-power">1</span></p>
-                    </div>
-                </div>
-                <button class="buy-btn" onclick="buyUpgrade('power')">+1 <br><span style="font-size: 10px; font-weight: 600;">(<span id="price-power">50</span>)</span></button>
-            </div>
-            <div class="card">
-                <div class="card-left">
-                    <div class="card-icon">🔋</div>
-                    <div class="card-info">
-                        <h3>Energy Limit</h3>
-                        <p>Уровень <span id="lvl-energy">1</span></p>
-                    </div>
-                </div>
-                <button class="buy-btn" onclick="buyUpgrade('energy')">+20 <br><span style="font-size: 10px; font-weight: 600;">(<span id="price-energy">100</span>)</span></button>
-            </div>
+            <div class="card"><div class="card-left"><div class="card-icon">💪</div><div class="card-info"><h3>Multitap</h3><p>Уровень <span id="lvl-power">1</span></p></div></div><button class="buy-btn" onclick="buyUpgrade('power')">+1 <br><span style="font-size: 10px;">(<span id="price-power">50</span>)</span></button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">🔋</div><div class="card-info"><h3>Energy Limit</h3><p>Уровень <span id="lvl-energy">1</span></p></div></div><button class="buy-btn" onclick="buyUpgrade('energy')">+20 <br><span style="font-size: 10px;">(<span id="price-energy">100</span>)</span></button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">🎯</div><div class="card-info"><h3>Critical</h3><p>Шанс крита <span id="lvl-crit">10</span>%</p></div></div><button class="buy-btn" onclick="buyUpgrade('crit')">+1% <br><span style="font-size: 10px;">(<span id="price-crit">200</span>)</span></button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">🤖</div><div class="card-info"><h3>Auto Clicker</h3><p>Уровень <span id="lvl-auto">0</span></p></div></div><button class="buy-btn" onclick="buyUpgrade('auto')">+1/сек <br><span style="font-size: 10px;">(<span id="price-auto">500</span>)</span></button></div>
         </div>
     </div>
 
+    <!-- МАГАЗИН -->
     <div class="modal" id="modal-shop">
-        <div class="modal-header">
-            <div class="modal-title">🛒 Shop</div>
-            <button class="close-btn" onclick="openModal('none')">✕</button>
+        <div class="modal-header"><div class="modal-title">🛒 Shop</div><button class="close-btn" onclick="openModal('none')">✕</button></div>
+        
+        <div class="shop-tabs">
+            <button class="shop-tab active" onclick="switchShopTab('skins', this)">Скины</button>
+            <button class="shop-tab" onclick="switchShopTab('auras', this)">Ауры</button>
         </div>
-        <div class="cards-container">
-            <div class="card">
-                <div class="card-left">
-                    <div class="card-icon">🌶</div>
-                    <div class="card-info">
-                        <h3>Spicy Skin</h3>
-                        <p>Меняет дизайн</p>
-                    </div>
-                </div>
-                <button class="buy-btn" onclick="buySkin('🌶')">500</button>
-            </div>
-            <div class="card">
-                <div class="card-left">
-                    <div class="card-icon">🥫</div>
-                    <div class="card-info">
-                        <h3>Gold Skin</h3>
-                        <p>Элитный дизайн</p>
-                    </div>
-                </div>
-                <button class="buy-btn" onclick="buySkin('🥫')">2500</button>
-            </div>
+
+        <div class="cards-container" id="shop-skins">
+            <div class="card"><div class="card-left"><div class="card-icon">🌶</div><div class="card-info"><h3>Spicy</h3><p>Скин кнопки</p></div></div><button class="buy-btn" onclick="buySkin('🌶', '255, 50, 0')">500</button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">🍋</div><div class="card-info"><h3>Lemon</h3><p>Скин кнопки</p></div></div><button class="buy-btn" onclick="buySkin('🍋', '255, 200, 0')">1500</button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">🍇</div><div class="card-info"><h3>Grape</h3><p>Скин кнопки</p></div></div><button class="buy-btn" onclick="buySkin('🍇', '150, 0, 255')">5000</button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">💎</div><div class="card-info"><h3>Diamond</h3><p>Скин кнопки</p></div></div><button class="buy-btn" onclick="buySkin('💎', '0, 255, 255')">20000</button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">👑</div><div class="card-info"><h3>King</h3><p>Скин кнопки</p></div></div><button class="buy-btn" onclick="buySkin('👑', '255, 215, 0')">100000</button></div>
+        </div>
+
+        <div class="cards-container" id="shop-auras" style="display: none;">
+            <div class="card"><div class="card-left"><div class="card-icon">🔥</div><div class="card-info"><h3>Fire Aura</h3><p>Огненное свечение</p></div></div><button class="buy-btn" onclick="buyAura('255, 50, 0')">1000</button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">❄️</div><div class="card-info"><h3>Ice Aura</h3><p>Ледяное свечение</p></div></div><button class="buy-btn" onclick="buyAura('0, 200, 255')">3000</button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">🌪</div><div class="card-info"><h3>Wind Aura</h3><p>Свечение ветра</p></div></div><button class="buy-btn" onclick="buyAura('200, 255, 200')">8000</button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">☢️</div><div class="card-info"><h3>Radio Aura</h3><p>Зеленое свечение</p></div></div><button class="buy-btn" onclick="buyAura('50, 255, 0')">25000</button></div>
+            <div class="card"><div class="card-left"><div class="card-icon">🌌</div><div class="card-info"><h3>Cosmic</h3><p>Космическая аура</p></div></div><button class="buy-btn" onclick="buyAura('150, 0, 255')">50000</button></div>
         </div>
     </div>
 
+    <!-- ТОП -->
     <div class="modal" id="modal-top">
-        <div class="modal-header">
-            <div class="modal-title">🏆 Leaderboard</div>
-            <button class="close-btn" onclick="openModal('none')">✕</button>
-        </div>
+        <div class="modal-header"><div class="modal-title">🏆 Leaderboard</div><button class="close-btn" onclick="openModal('none')">✕</button></div>
         <div class="cards-container">
-            <div class="card" style="border-color: rgba(255,255,255,0.3);">
-                <div class="card-left">
-                    <div class="card-icon">🥇</div>
-                    <div class="card-info">
-                        <h3>You</h3>
-                        <p>Bronze League</p>
-                    </div>
-                </div>
-                <div style="font-weight: 800; font-size: 18px;" id="top-balance">0</div>
-            </div>
+            <div class="card" style="border-color: rgba(255,255,255,0.3);"><div class="card-left"><div class="card-icon">🥇</div><div class="card-info"><h3>You</h3><p>Bronze League</p></div></div><div style="font-weight: 800; font-size: 18px;" id="top-balance">0</div></div>
         </div>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.expand();
-        // Устанавливаем цвет шапки Телеграма в черный
-        tg.setHeaderColor('#000000');
-        tg.setBackgroundColor('#000000');
+        tg.expand(); tg.setHeaderColor('#000000'); tg.setBackgroundColor('#000000');
 
-        let balance = 0;
-        let energy = 100;
-        let maxEnergy = 100;
-        let clickPower = 1;
+        let balance = 0, energy = 100, maxEnergy = 100, clickPower = 1, critChance = 0.10, autoClick = 0;
         
-        let lvlPower = 1;
-        let pricePower = 50;
-        let lvlEnergy = 1;
-        let priceEnergy = 100;
+        let lvlPower = 1, pricePower = 50;
+        let lvlEnergy = 1, priceEnergy = 100;
+        let lvlCrit = 10, priceCrit = 200;
+        let lvlAuto = 0, priceAuto = 500;
 
         const balanceEl = document.getElementById('balance');
         const topBalanceEl = document.getElementById('top-balance');
@@ -376,129 +246,113 @@
         const energyFillEl = document.getElementById('energy-fill');
         const tomatoBtn = document.getElementById('tomato-btn');
         const gameArea = document.getElementById('game-area');
-        const statPowerEl = document.getElementById('stat-power');
+        const auraEl = document.getElementById('aura');
 
         setInterval(() => {
-            if (energy < maxEnergy) {
-                energy = Math.min(maxEnergy, energy + 2);
-                updateUI();
-            }
+            if (energy < maxEnergy) { energy = Math.min(maxEnergy, energy + 2); updateUI(); }
+            if (autoClick > 0) { balance += autoClick; updateUI(); }
         }, 1000);
 
         function updateUI() {
-            balanceEl.innerText = balance;
-            topBalanceEl.innerText = balance;
-            energyTextEl.innerText = `${energy} / ${maxEnergy}`;
+            balanceEl.innerText = Math.floor(balance); topBalanceEl.innerText = Math.floor(balance);
+            energyTextEl.innerText = `${Math.floor(energy)} / ${maxEnergy}`;
             energyFillEl.style.width = `${(energy / maxEnergy) * 100}%`;
-            statPowerEl.innerText = `+${clickPower}`;
+            document.getElementById('stat-power').innerText = `+${clickPower}`;
+            document.getElementById('stat-auto').innerText = `+${autoClick * 3600}`;
         }
 
         tomatoBtn.addEventListener('pointerdown', (e) => {
             if (energy >= 1) {
-                let isCrit = Math.random() < 0.1;
+                let isCrit = Math.random() < critChance;
                 let earned = isCrit ? clickPower * 5 : clickPower;
-                
-                balance += earned;
-                energy -= 1;
-                updateUI();
-                
-                createFloatText(e.clientX, e.clientY, `+${earned}`, isCrit);
-                
-                if (tg.HapticFeedback) {
-                    tg.HapticFeedback.impactOccurred(isCrit ? 'heavy' : 'light');
-                }
+                balance += earned; energy -= 1; updateUI();
+                createRipple(); createFloatText(e.clientX, e.clientY, `+${earned}`, isCrit);
+                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred(isCrit ? 'heavy' : 'light');
             } else {
                 if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-                energyTextEl.style.color = 'red';
-                setTimeout(() => energyTextEl.style.color = 'white', 300);
+                energyTextEl.style.color = 'red'; setTimeout(() => energyTextEl.style.color = 'white', 300);
             }
         });
 
-        // Минималистичный текст
-        function createFloatText(x, y, text, isCrit) {
-            const el = document.createElement('div');
-            el.className = 'float-text';
-            el.innerText = text;
-            
-            if (isCrit) {
-                el.style.color = '#ffd700';
-                el.style.fontSize = '48px';
-                el.innerText = text;
-            } else {
-                el.style.color = 'white';
-                el.style.fontSize = '28px';
-                el.style.opacity = '0.8';
-            }
+        function createRipple() {
+            const ripple = document.createElement('div'); ripple.className = 'ripple';
+            const rect = tomatoBtn.getBoundingClientRect(); const gameRect = gameArea.getBoundingClientRect();
+            ripple.style.left = (rect.left - gameRect.left) + 'px'; ripple.style.top = (rect.top - gameRect.top) + 'px';
+            gameArea.appendChild(ripple); setTimeout(() => ripple.remove(), 600);
+        }
 
-            const rect = gameArea.getBoundingClientRect();
-            const randX = (Math.random() - 0.5) * 50;
-            el.style.left = (x - rect.left - 20 + randX) + 'px';
-            el.style.top = (y - rect.top - 40) + 'px';
-            
-            gameArea.appendChild(el);
-            setTimeout(() => el.remove(), 600);
+        function createFloatText(x, y, text, isCrit) {
+            const el = document.createElement('div'); el.className = 'float-text'; el.innerText = text;
+            if (isCrit) { el.style.color = '#ffd700'; el.style.fontSize = '48px'; } 
+            else { el.style.color = 'white'; el.style.fontSize = '28px'; el.style.opacity = '0.8'; }
+            const rect = gameArea.getBoundingClientRect(); const randX = (Math.random() - 0.5) * 50;
+            el.style.left = (x - rect.left - 20 + randX) + 'px'; el.style.top = (y - rect.top - 40) + 'px';
+            gameArea.appendChild(el); setTimeout(() => el.remove(), 600);
         }
 
         function openModal(name) {
             document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-            if (name === 'none') {
-                document.querySelectorAll('.nav-btn')[0].classList.add('active');
-            } else {
+            if (name === 'none') { document.querySelectorAll('.nav-btn')[0].classList.add('active'); } 
+            else {
                 document.getElementById(`modal-${name}`).classList.add('open');
                 const btnIndex = name === 'boosters' ? 1 : name === 'shop' ? 2 : 3;
                 document.querySelectorAll('.nav-btn')[btnIndex].classList.add('active');
             }
         }
 
+        // ЛОГИКА ВКЛАДОК В МАГАЗИНЕ
+        function switchShopTab(tab, btn) {
+            document.querySelectorAll('.shop-tab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (tab === 'skins') {
+                document.getElementById('shop-skins').style.display = 'block';
+                document.getElementById('shop-auras').style.display = 'none';
+            } else {
+                document.getElementById('shop-skins').style.display = 'none';
+                document.getElementById('shop-auras').style.display = 'block';
+            }
+        }
+
         function buyUpgrade(type) {
-            if (type === 'power') {
-                if (balance >= pricePower) {
-                    balance -= pricePower;
-                    clickPower += 1;
-                    lvlPower++;
-                    pricePower = Math.floor(pricePower * 1.8);
-                    
-                    document.getElementById('lvl-power').innerText = lvlPower;
-                    document.getElementById('price-power').innerText = pricePower;
-                    successEffect();
-                } else { errorEffect(); }
-            }
-            if (type === 'energy') {
-                if (balance >= priceEnergy) {
-                    balance -= priceEnergy;
-                    maxEnergy += 20;
-                    energy = maxEnergy;
-                    lvlEnergy++;
-                    priceEnergy = Math.floor(priceEnergy * 1.8);
-                    
-                    document.getElementById('lvl-energy').innerText = lvlEnergy;
-                    document.getElementById('price-energy').innerText = priceEnergy;
-                    successEffect();
-                } else { errorEffect(); }
-            }
+            if (type === 'power' && balance >= pricePower) {
+                balance -= pricePower; clickPower += 1; lvlPower++; pricePower = Math.floor(pricePower * 1.8);
+                document.getElementById('lvl-power').innerText = lvlPower; document.getElementById('price-power').innerText = pricePower; successEffect();
+            } else if (type === 'energy' && balance >= priceEnergy) {
+                balance -= priceEnergy; maxEnergy += 20; energy = maxEnergy; lvlEnergy++; priceEnergy = Math.floor(priceEnergy * 1.8);
+                document.getElementById('lvl-energy').innerText = lvlEnergy; document.getElementById('price-energy').innerText = priceEnergy; successEffect();
+            } else if (type === 'crit' && balance >= priceCrit) {
+                balance -= priceCrit; critChance += 0.01; lvlCrit++; priceCrit = Math.floor(priceCrit * 2);
+                document.getElementById('lvl-crit').innerText = lvlCrit; document.getElementById('price-crit').innerText = priceCrit; successEffect();
+            } else if (type === 'auto' && balance >= priceAuto) {
+                balance -= priceAuto; autoClick += 1; lvlAuto++; priceAuto = Math.floor(priceAuto * 2);
+                document.getElementById('lvl-auto').innerText = lvlAuto; document.getElementById('price-auto').innerText = priceAuto; successEffect();
+            } else { errorEffect(); }
             updateUI();
         }
 
-        function buySkin(emoji) {
-            let price = emoji === '🌶' ? 500 : 2500;
+        function buySkin(emoji, rgb) {
+            let price = emoji === '🌶' ? 500 : emoji === '🍋' ? 1500 : emoji === '🍇' ? 5000 : emoji === '💎' ? 20000 : 100000;
             if (balance >= price) {
-                balance -= price;
-                tomatoBtn.innerText = emoji;
-                updateUI();
-                successEffect();
-                openModal('none');
+                balance -= price; tomatoBtn.innerText = emoji;
+                tomatoBtn.style.boxShadow = `0 10px 30px rgba(0,0,0,0.8), inset 0 2px 10px rgba(255,255,255,0.1), 0 0 40px rgba(${rgb}, 0.5)`;
+                updateUI(); successEffect(); openModal('none');
             } else { errorEffect(); }
         }
 
-        function successEffect() {
-            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        function buyAura(rgb) {
+            let price = rgb === '255, 50, 0' ? 1000 : rgb === '0, 200, 255' ? 3000 : rgb === '200, 255, 200' ? 8000 : rgb === '50, 255, 0' ? 25000 : 50000;
+            if (balance >= price) {
+                balance -= price;
+                auraEl.style.background = `radial-gradient(circle, rgba(${rgb},0.3) 0%, rgba(${rgb},0) 70%)`;
+                updateUI(); successEffect(); openModal('none');
+            } else { errorEffect(); }
         }
-        function errorEffect() {
+
+        function successEffect() { if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success'); }
+        function errorEffect() { 
             if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
-            balanceEl.style.color = 'red';
-            setTimeout(() => balanceEl.style.color = 'white', 300);
+            balanceEl.style.color = 'red'; setTimeout(() => balanceEl.style.color = 'white', 300);
         }
 
         updateUI();
