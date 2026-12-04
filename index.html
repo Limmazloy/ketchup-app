@@ -2,188 +2,565 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Ketchup Clicker</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; padding: 0; background-color: #121212; color: white;
-            font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; flex-direction: column;
-            height: 100vh; overflow: hidden; user-select: none;
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&display=swap');
+
+        :root {
+            --bg-dark: #0a0505;
+            --bg-light: #1f0a0a;
+            --neon-red: #ff1a1a;
+            --neon-glow: 0 0 20px rgba(255, 26, 26, 0.6);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
         }
-        .header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: #1e1e1e; border-bottom: 1px solid #333; z-index: 5; }
-        .balance { font-size: 28px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-        .energy-bar { width: 100%; height: 8px; background: #333; z-index: 5; }
-        .energy-fill { height: 100%; background: #ffcc00; width: 100%; transition: width 0.2s; }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background: radial-gradient(circle at 50% 0%, var(--bg-light) 0%, var(--bg-dark) 100%);
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            display: flex; flex-direction: column;
+            height: 100vh; height: 100dvh;
+            overflow: hidden; user-select: none;
+        }
+
+        /* ВЕРХНЯЯ ПАНЕЛЬ */
+        .top-bar {
+            display: flex; flex-direction: column; align-items: center;
+            padding: 15px; z-index: 10;
+        }
+        .balance-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 8px 24px;
+            display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+        .balance-text {
+            font-size: 32px; font-weight: 900;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 10px rgba(255,255,255,0.2);
+        }
+
+        /* ИГРОВАЯ ЗОНА */
+        .game-area {
+            flex-grow: 1;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            position: relative;
+        }
+
+        /* АУРА */
+        .aura {
+            position: absolute;
+            width: 280px; height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,50,50,0.4) 0%, rgba(255,50,50,0) 70%);
+            animation: auraPulse 2s infinite alternate;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes auraPulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* КНОПКА */
+        .tomato-btn {
+            position: relative; z-index: 2;
+            font-size: 160px;
+            cursor: pointer;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.8));
+            transition: transform 0.05s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            will-change: transform;
+        }
+        .tomato-btn:active {
+            transform: scale(0.85); /* Сочное сжатие */
+        }
+
+        /* ЧАСТИЦЫ (БРЫЗГИ) */
+        .particle {
+            position: absolute;
+            width: 8px; height: 8px;
+            background: #ff1a1a;
+            border-radius: 50%;
+            pointer-events: none;
+            box-shadow: 0 0 10px #ff1a1a;
+            z-index: 5;
+        }
+
+        /* ЛЕТЯЩИЙ ТЕКСТ */
+        .float-text {
+            position: absolute;
+            font-size: 36px; font-weight: 900;
+            pointer-events: none;
+            z-index: 10;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            animation: floatUp 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.5); }
+            50% { transform: translateY(-60px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-120px) scale(1); }
+        }
+
+        /* ЭНЕРГИЯ */
+        .energy-container {
+            position: absolute; bottom: 90px;
+            width: 80%; z-index: 10;
+        }
+        .energy-text {
+            display: flex; justify-content: space-between;
+            font-size: 13px; font-weight: 600;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 8px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .energy-track {
+            height: 14px;
+            background: rgba(0,0,0,0.6);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+        }
+        .energy-fill {
+            height: 100%; width: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff8c00, #ff1a1a);
+            background-size: 200% 100%;
+            border-radius: 20px;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 15px rgba(255, 140, 0, 0.8);
+            animation: gradientMove 2s linear infinite;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 100% 0; }
+            100% { background-position: 0 0; }
+        }
+
+        /* НИЖНЕЕ МЕНЮ */
+        .bottom-nav {
+            display: flex; justify-content: space-around;
+            padding: 15px 10px 25px 10px;
+            background: rgba(10, 5, 5, 0.9);
+            border-top: 1px solid var(--glass-border);
+            backdrop-filter: blur(15px);
+            z-index: 20;
+        }
+        .nav-btn {
+            background: none; border: none;
+            color: rgba(255,255,255,0.4);
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .nav-btn .icon {
+            font-size: 24px;
+            transition: transform 0.2s;
+            filter: grayscale(100%) opacity(0.5);
+        }
+        .nav-btn span {
+            font-size: 11px; font-weight: 800; text-transform: uppercase;
+        }
+        .nav-btn.active {
+            color: var(--neon-red);
+        }
+        .nav-btn.active .icon {
+            transform: translateY(-3px) scale(1.1);
+            filter: grayscale(0%) opacity(1) drop-shadow(0 0 10px var(--neon-red));
+        }
+
+        /* МОДАЛЬНЫЕ ОКНА (МАГАЗИН/БУСТЕРЫ) */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 5, 5, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            padding: 20px;
+            display: flex; flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal.open {
+            transform: translateY(0);
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-title {
+            font-size: 28px; font-weight: 900;
+            color: white; text-shadow: var(--neon-glow);
+        }
+        .close-btn {
+            background: rgba(255,255,255,0.1); border: none;
+            color: white; width: 36px; height: 36px;
+            border-radius: 50%; font-size: 18px;
+            cursor: pointer;
+        }
+
+        .cards-container {
+            overflow-y: auto;
+            padding-bottom: 40px;
+        }
         
-        .click-area { flex-grow: 1; display: flex; justify-content: center; align-items: center; position: relative; }
-        .ketchup-btn { font-size: 160px; cursor: pointer; transition: transform 0.05s; filter: drop-shadow(0 0 30px rgba(255, 50, 50, 0.4)); }
-        .ketchup-btn:active { transform: scale(0.85); }
-        
-        .menu { display: flex; background: #1e1e1e; padding: 10px 0; border-top: 1px solid #333; z-index: 5; }
-        .menu-btn { flex: 1; background: none; border: none; color: #777; font-size: 20px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
-        .menu-btn.active { color: #ff4d4d; }
-        .menu-btn span { font-size: 11px; margin-top: 4px; }
-        
-        .floating-text { position: absolute; color: #ff4d4d; font-size: 28px; font-weight: bold; pointer-events: none; animation: floatUp 0.8s ease-out forwards; }
-        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-120px); } }
-        
-        /* Магазин */
-        .shop-panel { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #121212; z-index: 10; flex-direction: column; padding: 15px; overflow-y: auto; }
-        .shop-panel h2 { text-align: center; margin-top: 0; }
-        .item { background: #1e1e1e; padding: 15px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #333; }
-        .item-info { display: flex; flex-direction: column; gap: 4px; }
-        .item-title { font-weight: bold; font-size: 16px; }
-        .item-desc { font-size: 12px; color: #aaa; }
-        .buy-btn { background: #ff4d4d; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        .buy-btn:disabled { background: #333; color: #777; cursor: not-allowed; }
-        .close-btn { background: none; border: none; color: #aaa; font-size: 16px; margin-bottom: 10px; cursor: pointer; text-align: left; }
+        /* КАРТОЧКИ */
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.2s;
+        }
+        .card:active {
+            background: rgba(255,255,255,0.08);
+            transform: scale(0.98);
+        }
+        .card-icon {
+            font-size: 36px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .card-info { flex-grow: 1; margin-left: 15px; }
+        .card-info h3 {
+            margin: 0 0 4px 0; font-size: 15px; font-weight: 800;
+        }
+        .card-info p {
+            margin: 0; font-size: 12px; color: rgba(255,255,255,0.5); font-weight: 600;
+        }
+        .buy-btn {
+            background: linear-gradient(135deg, var(--neon-red), #990000);
+            border: none; color: white;
+            padding: 10px 16px; border-radius: 12px;
+            font-weight: 900; font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 26, 26, 0.4);
+            display: flex; align-items: center; gap: 5px;
+        }
+        .buy-btn:active { transform: scale(0.9); }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="balance" id="balance">🍅 0</div>
-        <div id="user-name" style="font-size: 14px; color: #aaa;">Игрок</div>
+    <div class="top-bar">
+        <div class="balance-container">
+            <span style="font-size: 28px;">🍅</span>
+            <div class="balance-text" id="balance">0</div>
+        </div>
     </div>
 
-    <div class="energy-bar">
-        <div class="energy-fill" id="energy-fill"></div>
+    <div class="game-area" id="game-area">
+        <div class="aura" id="aura"></div>
+        <div class="tomato-btn" id="tomato-btn">🍅</div>
+        
+        <div class="energy-container">
+            <div class="energy-text">
+                <span>⚡ Энергия</span>
+                <span id="energy-text">100 / 100</span>
+            </div>
+            <div class="energy-track">
+                <div class="energy-fill" id="energy-fill"></div>
+            </div>
+        </div>
     </div>
 
-    <div class="click-area" id="click-area">
-        <div class="ketchup-btn" id="ketchup-btn">🍅</div>
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="openModal('none')">
+            <span class="icon">👆</span><span>Клик</span>
+        </button>
+        <button class="nav-btn" onclick="openModal('boosters')">
+            <span class="icon">🚀</span><span>Бусты</span>
+        </button>
+        <button class="nav-btn" onclick="openModal('shop')">
+            <span class="icon">🛒</span><span>Магазин</span>
+        </button>
+        <button class="nav-btn" onclick="openModal('top')">
+            <span class="icon">🏆</span><span>Топ</span>
+        </button>
     </div>
 
-    <!-- Экран магазина -->
-    <div class="shop-panel" id="shop-panel">
-        <button class="close-btn" onclick="toggleShop()">← Назад к кликеру</button>
-        <h2>🛒 Магазин</h2>
-        <div id="shop-items"></div>
+    <!-- Модалка: Бустеры -->
+    <div class="modal" id="modal-boosters">
+        <div class="modal-header">
+            <div class="modal-title">🚀 Бустеры</div>
+            <button class="close-btn" onclick="openModal('none')">✕</button>
+        </div>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-icon">💪</div>
+                <div class="card-info">
+                    <h3>Сила клика</h3>
+                    <p>Уровень <span id="lvl-power">1</span> • +1 за клик</p>
+                </div>
+                <button class="buy-btn" onclick="buyUpgrade('power')">🍅 <span id="price-power">50</span></button>
+            </div>
+            <div class="card">
+                <div class="card-icon">🔋</div>
+                <div class="card-info">
+                    <h3>Макс. Энергия</h3>
+                    <p>Уровень <span id="lvl-energy">1</span> • +20 к лимиту</p>
+                </div>
+                <button class="buy-btn" onclick="buyUpgrade('energy')">🍅 <span id="price-energy">100</span></button>
+            </div>
+        </div>
     </div>
 
-    <div class="menu">
-        <button class="menu-btn active" id="btn-clicker" onclick="toggleShop()">🍅<span>Кликер</span></button>
-        <button class="menu-btn" id="btn-shop" onclick="toggleShop()">🛒<span>Магазин</span></button>
+    <!-- Модалка: Магазин -->
+    <div class="modal" id="modal-shop">
+        <div class="modal-header">
+            <div class="modal-title">🛒 Магазин</div>
+            <button class="close-btn" onclick="openModal('none')">✕</button>
+        </div>
+        <div class="cards-container">
+            <div class="card">
+                <div class="card-icon">🌶</div>
+                <div class="card-info">
+                    <h3>Острый перец</h3>
+                    <p>Меняет скин кнопки</p>
+                </div>
+                <button class="buy-btn" onclick="buySkin('🌶', '255, 100, 0')">🍅 500</button>
+            </div>
+            <div class="card">
+                <div class="card-icon">🥫</div>
+                <div class="card-info">
+                    <h3>Золотая банка</h3>
+                    <p>Элитный скин кнопки</p>
+                </div>
+                <button class="buy-btn" onclick="buySkin('🥫', '255, 215, 0')">🍅 2500</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Топ -->
+    <div class="modal" id="modal-top">
+        <div class="modal-header">
+            <div class="modal-title">🏆 Топ игроков</div>
+            <button class="close-btn" onclick="openModal('none')">✕</button>
+        </div>
+        <div class="cards-container">
+            <div class="card" style="border-color: gold; box-shadow: 0 0 15px rgba(255,215,0,0.2);">
+                <div class="card-icon">🥇</div>
+                <div class="card-info">
+                    <h3>Вы (Игрок)</h3>
+                    <p>Это пока ваш рекорд</p>
+                </div>
+                <div style="font-weight: 900; font-size: 18px;" id="top-balance">0</div>
+            </div>
+        </div>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        const user = tg.initDataUnsafe?.user;
-        if (user) document.getElementById('user-name').innerText = user.first_name;
-
+        // Переменные
         let balance = 0;
         let energy = 100;
         let maxEnergy = 100;
         let clickPower = 1;
-        let clickPrice = 50;
-        let energyPrice = 100;
-        let saveTimeout;
+        
+        // Улучшения
+        let lvlPower = 1;
+        let pricePower = 50;
+        let lvlEnergy = 1;
+        let priceEnergy = 100;
 
+        // DOM
         const balanceEl = document.getElementById('balance');
-        const energyEl = document.getElementById('energy-fill');
-        const ketchupBtn = document.getElementById('ketchup-btn');
+        const topBalanceEl = document.getElementById('top-balance');
+        const energyTextEl = document.getElementById('energy-text');
+        const energyFillEl = document.getElementById('energy-fill');
+        const tomatoBtn = document.getElementById('tomato-btn');
+        const gameArea = document.getElementById('game-area');
+        const auraEl = document.getElementById('aura');
+
+        // Восстановление энергии (+2/сек)
+        setInterval(() => {
+            if (energy < maxEnergy) {
+                energy = Math.min(maxEnergy, energy + 2);
+                updateUI();
+            }
+        }, 1000);
 
         function updateUI() {
-            balanceEl.innerText = `🍅 ${balance}`;
-            energyEl.style.width = `${(energy / maxEnergy) * 100}%`;
-            renderShop();
+            balanceEl.innerText = balance;
+            topBalanceEl.innerText = balance;
+            energyTextEl.innerText = `${energy} / ${maxEnergy}`;
+            energyFillEl.style.width = `${(energy / maxEnergy) * 100}%`;
         }
 
-        function saveProgress() {
-            clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(() => {
-                tg.sendData(`save:${balance}`); // Отправка данных в бота
-            }, 1000);
-        }
-
-        // Клик по помидору
-        ketchupBtn.addEventListener('pointerdown', (e) => {
-            if (energy > 0) {
-                balance += clickPower;
+        // --- КЛИК ---
+        tomatoBtn.addEventListener('pointerdown', (e) => {
+            if (energy >= 1) {
+                let isCrit = Math.random() < 0.1;
+                let earned = isCrit ? clickPower * 5 : clickPower;
+                
+                balance += earned;
                 energy -= 1;
                 updateUI();
-                createFloatingText(e.clientX, e.clientY, `+${clickPower}`);
-                if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-                saveProgress();
+                
+                createFloatText(e.clientX, e.clientY, `+${earned}`, isCrit);
+                createParticles(e.clientX, e.clientY);
+                
+                if (tg.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred(isCrit ? 'heavy' : 'light');
+                }
+                
+                // Эффект вспышки ауры при крите
+                if (isCrit) {
+                    auraEl.style.transform = 'scale(1.5)';
+                    auraEl.style.background = 'radial-gradient(circle, rgba(255,215,0,0.6) 0%, rgba(255,215,0,0) 70%)';
+                    setTimeout(() => {
+                        auraEl.style.transform = '';
+                        auraEl.style.background = '';
+                    }, 300);
+                }
+            } else {
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+                energyFillEl.style.background = 'red';
+                setTimeout(() => energyFillEl.style.background = '', 300);
             }
         });
 
-        function createFloatingText(x, y, text) {
+        // --- ЭФФЕКТЫ ---
+        function createFloatText(x, y, text, isCrit) {
             const el = document.createElement('div');
-            el.className = 'floating-text';
+            el.className = 'float-text';
             el.innerText = text;
-            el.style.left = (x - 20) + 'px';
-            el.style.top = (y - 20) + 'px';
-            document.body.appendChild(el);
+            
+            if (isCrit) {
+                el.style.color = '#ffd700'; // Золотой при крите
+                el.style.fontSize = '48px';
+                el.innerText = 'CRIT ' + text;
+            } else {
+                el.style.color = 'white';
+            }
+
+            const rect = gameArea.getBoundingClientRect();
+            // Рандомный разброс, чтобы цифры не слипались
+            const randX = (Math.random() - 0.5) * 60;
+            el.style.left = (x - rect.left - 20 + randX) + 'px';
+            el.style.top = (y - rect.top - 50) + 'px';
+            
+            gameArea.appendChild(el);
             setTimeout(() => el.remove(), 800);
         }
 
-        // Восстановление энергии
-        setInterval(() => { if (energy < maxEnergy) { energy += 1; updateUI(); } }, 1500);
+        function createParticles(x, y) {
+            const rect = gameArea.getBoundingClientRect();
+            const startX = x - rect.left;
+            const startY = y - rect.top;
 
-        // Открытие/закрытие магазина
-        function toggleShop() {
-            const shop = document.getElementById('shop-panel');
-            const btnClicker = document.getElementById('btn-clicker');
-            const btnShop = document.getElementById('btn-shop');
-            
-            if (shop.style.display === 'flex') {
-                shop.style.display = 'none';
-                btnClicker.classList.add('active');
-                btnShop.classList.remove('active');
+            for (let i = 0; i < 6; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                
+                // Случайное направление разлета
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 50 + Math.random() * 80;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+
+                p.style.left = startX + 'px';
+                p.style.top = startY + 'px';
+                p.style.transform = `translate(0, 0) scale(${Math.random() + 0.5})`;
+                
+                gameArea.appendChild(p);
+
+                // Анимация полета
+                requestAnimationFrame(() => {
+                    p.style.transition = 'all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                    p.style.transform = `translate(${tx}px, ${ty}px) scale(0)`;
+                    p.style.opacity = '0';
+                });
+
+                setTimeout(() => p.remove(), 500);
+            }
+        }
+
+        // --- МОДАЛКИ ---
+        function openModal(name) {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('open'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+            if (name === 'none') {
+                document.querySelectorAll('.nav-btn')[0].classList.add('active');
             } else {
-                shop.style.display = 'flex';
-                btnShop.classList.add('active');
-                btnClicker.classList.remove('active');
-                renderShop();
+                document.getElementById(`modal-${name}`).classList.add('open');
+                const btnIndex = name === 'boosters' ? 1 : name === 'shop' ? 2 : 3;
+                document.querySelectorAll('.nav-btn')[btnIndex].classList.add('active');
             }
         }
 
-        // Отрисовка товаров
-        function renderShop() {
-            const container = document.getElementById('shop-items');
-            if(!container) return;
-            container.innerHTML = `
-                <div class="item">
-                    <div class="item-info">
-                        <div class="item-title">💪 Сила клика</div>
-                        <div class="item-desc">+1 кетчуп (Сейчас: ${clickPower})</div>
-                    </div>
-                    <button class="buy-btn" onclick="buyClick()" ${balance < clickPrice ? 'disabled' : ''}>${clickPrice} 🍅</button>
-                </div>
-                <div class="item">
-                    <div class="item-info">
-                        <div class="item-title">🔋 Энергия</div>
-                        <div class="item-desc">+20 к лимиту (Сейчас: ${maxEnergy})</div>
-                    </div>
-                    <button class="buy-btn" onclick="buyEnergy()" ${balance < energyPrice ? 'disabled' : ''}>${energyPrice} 🍅</button>
-                </div>
-            `;
+        // --- МАГАЗИН / БУСТЕРЫ ---
+        function buyUpgrade(type) {
+            if (type === 'power') {
+                if (balance >= pricePower) {
+                    balance -= pricePower;
+                    clickPower += 1;
+                    lvlPower++;
+                    pricePower = Math.floor(pricePower * 1.8); // Дорожает
+                    
+                    document.getElementById('lvl-power').innerText = lvlPower;
+                    document.getElementById('price-power').innerText = pricePower;
+                    successEffect();
+                } else { errorEffect(); }
+            }
+            
+            if (type === 'energy') {
+                if (balance >= priceEnergy) {
+                    balance -= priceEnergy;
+                    maxEnergy += 20;
+                    energy = maxEnergy; // Восстанавливаем полностью
+                    lvlEnergy++;
+                    priceEnergy = Math.floor(priceEnergy * 1.8);
+                    
+                    document.getElementById('lvl-energy').innerText = lvlEnergy;
+                    document.getElementById('price-energy').innerText = priceEnergy;
+                    successEffect();
+                } else { errorEffect(); }
+            }
+            updateUI();
         }
 
-        function buyClick() {
-            if (balance >= clickPrice) {
-                balance -= clickPrice;
-                clickPower += 1;
-                clickPrice = Math.floor(clickPrice * 1.8);
+        function buySkin(emoji, rgbColor) {
+            let price = emoji === '🌶' ? 500 : 2500;
+            if (balance >= price) {
+                balance -= price;
+                tomatoBtn.innerText = emoji;
+                tomatoBtn.style.filter = `drop-shadow(0 15px 25px rgba(0,0,0,0.8)) drop-shadow(0 0 40px rgba(${rgbColor}, 0.8))`;
+                auraEl.style.background = `radial-gradient(circle, rgba(${rgbColor},0.4) 0%, rgba(${rgbColor},0) 70%)`;
                 updateUI();
-                saveProgress();
-            }
+                successEffect();
+                openModal('none');
+            } else { errorEffect(); }
         }
 
-        function buyEnergy() {
-            if (balance >= energyPrice) {
-                balance -= energyPrice;
-                maxEnergy += 20;
-                energy = maxEnergy;
-                energyPrice = Math.floor(energyPrice * 2);
-                updateUI();
-                saveProgress();
-            }
+        // --- ХЕЛПЕРЫ ЭФФЕКТОВ ---
+        function successEffect() {
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        }
+        function errorEffect() {
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
+            // Тряска баланса
+            const bal = document.querySelector('.balance-container');
+            bal.style.transform = 'translateX(10px)';
+            setTimeout(() => bal.style.transform = 'translateX(-10px)', 50);
+            setTimeout(() => bal.style.transform = 'translateX(10px)', 100);
+            setTimeout(() => bal.style.transform = 'translateX(0)', 150);
         }
 
         updateUI();
